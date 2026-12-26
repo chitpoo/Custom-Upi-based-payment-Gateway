@@ -1,0 +1,32 @@
+name: Docs notes
+
+on:
+  schedule:
+    - cron: "17 8,14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add next note
+        run: |
+          q=.github/doc-queue.txt
+          sed -i '/^[[:space:]]*$/d' "$q" 2>/dev/null || true
+          if [ ! -s "$q" ]; then echo "Queue empty"; exit 0; fi
+          line=$(head -n 1 "$q")
+          mkdir -p docs
+          [ -f docs/NOTES.md ] || printf '# Notes\n\n' > docs/NOTES.md
+          printf -- '- %s\n' "$line" >> docs/NOTES.md
+          sed -i '1d' "$q"
+          msg=$(printf '%s' "$line" | cut -c1-50)
+          [ ${#line} -gt 50 ] && msg="${msg% *}"
+          git config user.name "chitpoo"
+          git config user.email "185401274+chitpoo@users.noreply.github.com"
+          git add docs/NOTES.md "$q"
+          git commit -m "Add note: $msg"
+          git push

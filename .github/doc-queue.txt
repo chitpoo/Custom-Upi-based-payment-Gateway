@@ -1,0 +1,42 @@
+The gateway is a Spring Boot 3.2 app on Java 17 that serves the API and dashboard on port 8080.
+Start MySQL with docker compose up -d; the container is named upi-mysql.
+Stop the Docker database with docker compose down; data stays in the mysql_data volume.
+The database is called paymentgateway and is created automatically on first run.
+Database credentials are set in src/main/resources/application.properties.
+Set META_API_KEY before running; the key needs access to the muse-spark-1.3 model.
+Run the app with mvn spring-boot:run and open http://localhost:8080.
+The dashboard is plain HTML, CSS and JS in src/main/resources/static, with no build step.
+Each order gets a unique 1-99 paise add-on, so the amount itself identifies the order.
+Money is stored as BigDecimal with scale 2, never as floating point.
+Unpaid orders expire after 5 minutes and free their amount for reuse.
+ExpiryService is the scheduler that marks unpaid orders EXPIRED.
+QrService generates the UPI QR code PNG with ZXing.
+GET /orders/{id}/qr returns an order's UPI QR code as a PNG.
+POST /orders creates an order and returns its unique amount and UPI link.
+GET /orders accepts ?status=PENDING, PAID or EXPIRED to filter the list.
+POST /payments/verify checks a pasted bank SMS.
+POST /payments/verify-image checks a payment screenshot with the vision model.
+POST /payments/sms-webhook is the endpoint the phone forwards bank SMS to.
+GET /payments returns the full payment audit history.
+The AI returns one of three verdicts: VERIFIED, SUSPICIOUS or NOT_A_PAYMENT.
+If the AI call fails, the payment is saved as SUSPICIOUS and never auto-approved.
+Each UTR is unique in the database, so one payment can never settle two orders.
+Debit SMS are ignored; only credits can settle an order.
+A payment that arrives after its order expired is flagged instead of settled.
+Settlement is transactional and uses optimistic locking through @Version.
+Order creation is synchronized so two pending orders never share an amount.
+Every verification attempt is stored, including failed, duplicate and suspicious ones.
+The webhook accepts malformed JSON and plain text, since MacroDroid inserts SMS text unescaped.
+An optional shared-secret header on the webhook blocks forged SMS posts.
+MacroDroid on an Android phone can forward bank SMS to the webhook for hands-free settlement.
+PaymentParser is the AI client that extracts amount, UTR, sender and direction from an SMS.
+PaymentService matches a verified credit to the pending order with the exact amount.
+Request and response DTOs keep JPA entities from leaving the server.
+GlobalExceptionHandler in the config package gives errors a uniform JSON shape.
+Unit tests in src/test cover the matching rules and webhook parsing; run them with mvn test.
+GUIDE.md has the full setup, the SMS forwarder guide, the API reference and troubleshooting.
+README_MYSQL.md covers both local and Docker MySQL setup.
+Requirements: JDK 17 or newer (tested on 23), Maven 3.9+ and MySQL 8.
+The UPI deep link and QR code work with GPay, PhonePe, Paytm and any other UPI app.
+Customers pay straight into the merchant's own UPI ID, so the gateway never holds the money.
+Screenshots can be edited, so screenshot verification is weaker evidence than a bank SMS.
