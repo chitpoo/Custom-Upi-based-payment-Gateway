@@ -30,6 +30,8 @@ Check logs:
 docker logs upi-mysql
 ```
 
+To stop it later, run `docker compose down`. Your data stays in the `mysql_data` volume.
+
 ## 2. Verify DB exists
 ```bash
 mysql -uroot -p -e "SHOW DATABASES; USE paymentgateway; SHOW TABLES;"
