@@ -1,4 +1,3 @@
-Stop the Docker database with docker compose down; data stays in the mysql_data volume.
 The database is called paymentgateway and is created automatically on first run.
 Database credentials are set in src/main/resources/application.properties.
 Set META_API_KEY before running; the key needs access to the muse-spark-1.3 model.
