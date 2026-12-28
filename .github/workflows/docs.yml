@@ -2,22 +2,33 @@ name: Docs notes
 
 on:
   schedule:
-    - cron: "17 8,14 * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: docs-notes
 
 jobs:
   note:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Add next note
+        with:
+          fetch-depth: 0
+      - name: Add next note if one is due
         run: |
+          slots="0817 1417"
           q=.github/doc-queue.txt
           sed -i '/^[[:space:]]*$/d' "$q" 2>/dev/null || true
           if [ ! -s "$q" ]; then echo "Queue empty"; exit 0; fi
+          now=$(date -u +%H%M); today=$(date -u +%F)
+          due=0; for s in $slots; do [ "$now" -ge "$s" ] && due=$((due+1)); done
+          made=$(git log --since="$today 00:00:00 +0000" --grep='^Add note:' --format=%h | wc -l)
+          echo "due=$due made=$made"
+          if [ "$made" -ge "$due" ]; then echo "Nothing due"; exit 0; fi
           line=$(head -n 1 "$q")
           mkdir -p docs
           [ -f docs/NOTES.md ] || printf '# Notes\n\n' > docs/NOTES.md
