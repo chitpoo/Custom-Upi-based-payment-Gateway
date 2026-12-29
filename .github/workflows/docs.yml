@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 0
       - name: Add next note if one is due
         run: |
-          slots="0817 1417"
+          slots="0500 1000"
           q=.github/doc-queue.txt
           sed -i '/^[[:space:]]*$/d' "$q" 2>/dev/null || true
           if [ ! -s "$q" ]; then echo "Queue empty"; exit 0; fi
@@ -29,15 +29,18 @@ jobs:
           made=$(git log --since="$today 00:00:00 +0000" --grep='^Add note:' --format=%h | wc -l)
           echo "due=$due made=$made"
           if [ "$made" -ge "$due" ]; then echo "Nothing due"; exit 0; fi
-          line=$(head -n 1 "$q")
-          mkdir -p docs
-          [ -f docs/NOTES.md ] || printf '# Notes\n\n' > docs/NOTES.md
-          printf -- '- %s\n' "$line" >> docs/NOTES.md
-          sed -i '1d' "$q"
-          msg=$(printf '%s' "$line" | cut -c1-50)
-          [ ${#line} -gt 50 ] && msg="${msg% *}"
           git config user.name "chitpoo"
           git config user.email "185401274+chitpoo@users.noreply.github.com"
-          git add docs/NOTES.md "$q"
-          git commit -m "Add note: $msg"
+          mkdir -p docs
+          [ -f docs/NOTES.md ] || printf '# Notes\n\n' > docs/NOTES.md
+          while [ "$made" -lt "$due" ] && [ -s "$q" ]; do
+            line=$(head -n 1 "$q")
+            printf -- '- %s\n' "$line" >> docs/NOTES.md
+            sed -i '1d' "$q"
+            msg=$(printf '%s' "$line" | cut -c1-50)
+            [ ${#line} -gt 50 ] && msg="${msg% *}"
+            git add docs/NOTES.md "$q"
+            git commit -m "Add note: $msg"
+            made=$((made+1))
+          done
           git push
