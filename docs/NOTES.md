@@ -7,3 +7,4 @@
 - Database credentials are set in src/main/resources/application.properties.
 - Set META_API_KEY before running; the key needs access to the muse-spark-1.3 model.
 - Run the app with mvn spring-boot:run and open http://localhost:8080.
+- The dashboard is plain HTML, CSS and JS in src/main/resources/static, with no build step.
