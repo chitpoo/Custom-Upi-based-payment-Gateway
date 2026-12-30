@@ -6,3 +6,4 @@
 - The database is called paymentgateway and is created automatically on first run.
 - Database credentials are set in src/main/resources/application.properties.
 - Set META_API_KEY before running; the key needs access to the muse-spark-1.3 model.
+- Run the app with mvn spring-boot:run and open http://localhost:8080.
