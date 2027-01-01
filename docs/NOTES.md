@@ -11,3 +11,4 @@
 - Each order gets a unique 1-99 paise add-on, so the amount itself identifies the order.
 - Money is stored as BigDecimal with scale 2, never as floating point.
 - Unpaid orders expire after 5 minutes and free their amount for reuse.
+- ExpiryService is the scheduler that marks unpaid orders EXPIRED.
