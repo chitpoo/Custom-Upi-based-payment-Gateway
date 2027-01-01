@@ -1,4 +1,3 @@
-Unpaid orders expire after 5 minutes and free their amount for reuse.
 ExpiryService is the scheduler that marks unpaid orders EXPIRED.
 QrService generates the UPI QR code PNG with ZXing.
 GET /orders/{id}/qr returns an order's UPI QR code as a PNG.
